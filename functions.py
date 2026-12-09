@@ -1,3 +1,72 @@
+import numpy as np
+
+
+def least_squares_method(mtrx, rght):
+    R, y = givens_qr(mtrx, rght)
+    n = mtrx.shape[1] ## размерность исходной матрицы
+    x = back_subst(R[:n, :], y[:n]) ## обрезаем нулевые компоненты
+    return x
+
+## обратная подстановка, mtrx - верхнетреугольная
+def back_subst(mtrx, rght):
+    n = mtrx.shape[0]
+    ans = np.zeros(n, dtype=float)
+    ## из последней строки находим последнюю компоненту неизвестного вектора
+    for i in range(n - 1, -1, -1):
+        if mtrx[i, i] == 0:
+            raise ValueError("Нулевой элемент на диагонали матрицы")
+        ## элементы строки i справа от диагонали * уже найденные компоненты x справа от x[i]
+        total = mtrx[i, i + 1:] @ ans[i + 1:] ##вычисляет сумму уже найденных компонент в текущей строке
+        ans[i] = (rght[i] - total) / mtrx[i, i]
+    return ans
+
+## вращение Гивенса
+def givens_qr(mtrx, rght):
+    R = mtrx.astype(float)
+    y = rght.astype(float)
+    n = R.shape[0] ## число строк
+    m = R.shape[1] ## число столбцов
+    
+    for j in range(m):
+        for i in range(n-1, j, -1):
+            c, s = givens_coefs(R[i-1, j], R[i, j]) ## коэфы для вращения
+            upper = R[i-1, :].copy()
+            lower = R[i, :].copy()
+            ## обновляем строки (вращаем)
+            R[i-1, :] =  c * upper + s * lower
+            R[i, :]   = -s * upper + c * lower
+            ## обновляем компоненты правой части 
+            yold_up  = y[i-1]
+            yold_low = y[i]
+            y[i-1] = c * yold_up + s * yold_low
+            y[i]   = -s * yold_up + c * yold_low
+            
+    return R, y
+
+def givens_coefs(a, b):
+    """ Коэффициенты для матрицы вращения G = [[c, s], [-s, c]]"""
+    rho = np.hypot(a,b)
+    if rho == 0:
+    ##      c      s    
+        return 1, 0
+    ##      c      s
+    return a/rho, b/rho
+    
 def hello_world() -> str:
     """Return a greeting for the startup check."""
     return "Hello, world!"
+
+
+### построение матрицы из условия
+def build_matrix(variant: int, eps: float, dim: int) -> np.ndarray:
+    """Построить матрицу A из условия задания."""
+    c = variant / (variant + 1) * eps
+    indices = np.arange(1, dim + 1)
+    print(indices)
+    rows = indices[:, None] ## столбец
+    columns = indices[None, :] ## строка 
+
+    a = c / (rows + columns)
+    a[np.abs(rows - columns) == 1] -= 1.0
+    np.fill_diagonal(a, 2.0)
+    return a
