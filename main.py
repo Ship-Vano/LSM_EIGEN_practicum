@@ -4,7 +4,7 @@ from functions import *
 
 ## автор: Шаманов Иван, ФН2-31М
 ## задача: QR-разложение на основе вращений Гивенса
-def main() -> None:
+def main1() -> None:
     N = 10 ## размерность задачи
     N_var = 8 ## номер варианта
     epsilon = 1e-1 ## погрешность
@@ -40,6 +40,24 @@ def main() -> None:
     # print("Тест МНК: норма невязки =", np.linalg.norm(A_test @ x_test - b_test))
     # print("Тест МНК пройден =", np.allclose(x_test, x_expected))
 
-
+def main2() -> None:
+    
+    # ## Тест трехдиагонализации
+    # A = np.array([
+    # [4., 3., 4.],
+    # [3., 2., 1.],
+    # [4., 1., 5.]
+    # ])
+    # T, U = tridiagonalize(A)
+    # print("T =\n", T)
+    # print("U =\n", U)
+    # ## U^T * U = I ??
+    # print("Ортогональность U:", np.linalg.norm(U.T @ U - np.eye(3))) ## frobenius
+    # ## U^T * A * U = T ??
+    # print("Подобие:", np.linalg.norm(U.T @ A @ U - T))
+    # ## T = T^T ??
+    print("Симметричность T:", np.linalg.norm(T - T.T))
+    
 if __name__ == "__main__":
-    main()
+    #main1()
+    main2()

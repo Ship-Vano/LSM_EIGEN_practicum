@@ -70,3 +70,32 @@ def build_matrix(variant: int, eps: float, dim: int) -> np.ndarray:
     a[np.abs(rows - columns) == 1] -= 1.0
     np.fill_diagonal(a, 2.0)
     return a
+
+
+##### функции для 2го задания
+def tridiagonalize(A):
+    """Вернуть трёхдиагональную T и ортогональную U, где T = U.T @ A @ U."""
+    n = A.shape[0]    
+    T = A.copy().astype(float)
+    U = np.eye(n).astype(float)
+    
+    for k in range(n-2):
+        w = T[k+1:, k].copy()
+        if np.all(w[1:] == 0): continue
+        ## вычисляем норму и \alpha
+        rho = np.sqrt(w.dot(w))
+        alpha = - np.sign(w[0]) * rho
+        ## формируем нормированный вектор Хаусхолдера
+        u = w.copy()
+        u[0] -= alpha
+        v = u/np.sqrt(u.dot(u))
+        ##матрица  отражения Хаусхолдера
+        P = np.eye(n-k-1) - 2 * np.outer(v, v)
+        ##встраиваем отражение в полную матрицу
+        H = np.eye(n)
+        H[k+1:, k+1:] = P
+        ## выполняем ортогональное подобие
+        T = H @ T @ H
+        U = U@H
+    
+    return T, U
