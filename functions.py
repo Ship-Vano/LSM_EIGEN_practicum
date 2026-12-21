@@ -84,7 +84,8 @@ def tridiagonalize(A):
         if np.all(w[1:] == 0): continue
         ## вычисляем норму и \alpha
         rho = np.sqrt(w.dot(w))
-        alpha = - np.sign(w[0]) * rho
+        #alpha = - np.sign(w[0]) * rho ##np.sign(0) возвращает ноль :((
+        alpha = -rho if w[0] >= 0 else rho
         ## формируем нормированный вектор Хаусхолдера
         u = w.copy()
         u[0] -= alpha
@@ -99,3 +100,59 @@ def tridiagonalize(A):
         U = U@H
     
     return T, U
+
+def wilkinson_shift(T, hi):
+    """Вычислить сдвиг по последнему блоку 2×2 активной части T."""
+    # hi - индекс последней строки активной части матрицы
+    a = T[hi - 1, hi - 1] ## предпоследний диагональный элемент активного блока
+    d = T[hi, hi] ## последний диагональный элемент активного блока
+    beta = T[hi, hi-1] ## последний поддиагональный элемент активного блока
+    
+    if beta == 0:
+        return d
+    
+    delta = (a-d)/2
+    
+    sign = -1 if delta < 0 else 1
+    
+    # rho = np.sqrt(delta*delta + beta*beta)
+    rho = np.hypot(delta, beta)
+    
+    mu = d - sign * beta*beta / (abs(delta) + rho)
+    
+    return mu
+
+def implicit_qr_step(T, Z, lo, hi):
+    """Выполним один неявный QR-проход по индексам lo..hi включительно.
+    T и Z изменяются на месте. Z накапливает ортогональные преобразования.
+    """
+    # вычисляем сдвиг
+    mu = wilkinson_shift(T, hi)
+    
+    ## формируем первую пару элементов
+    x = T[lo, lo] - mu
+    y = T[lo+1, lo]
+    
+    for k in range(lo, hi):
+        # коэф-ты вращения
+        c, s = givens_coefs(x,y)
+        # вращаем строки T (левое умножение G*T)
+        upper = T[k, :].copy() #Скопировать строки k и k+1 матрицы T
+        lower = T[k+1, :].copy()
+        T[k,:] = c * upper + s * lower 
+        T[k+1, :] = -s * upper + c * lower
+        #вращаем столбцы T (правое умножение G*T*G^T)
+        left = T[:,k].copy() #Скопировать столбцы k и k+1 матрицы T
+        right = T[:, k+1].copy()
+        T[:,k] = c*left + s*right
+        T[:, k+1] = -s*left + c*right
+        # накапливаем собственные векторы (Z*G^T)
+        left = Z[:,k].copy() #Скопировать столбцы k и k+1 матрицы Z
+        right = Z[:, k+1].copy()
+        Z[:,k] = c*left + s*right
+        Z[:, k+1] = -s*left + c*right
+        ## вытеснение "выступа"
+        if k+1 < hi:
+            x = T[k+1, k]
+            y = T[k+2, k] ## появившийся "выступ"; надо обнулить на след итерации
+        

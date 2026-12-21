@@ -56,7 +56,40 @@ def main2() -> None:
     # ## U^T * A * U = T ??
     # print("Подобие:", np.linalg.norm(U.T @ A @ U - T))
     # ## T = T^T ??
+    #print("Симметричность T:", np.linalg.norm(T - T.T))
+    
+    # ## тест сдвига Вилкинсона
+    # T = np.array([
+    #     [3., 2.],
+    #     [2., 2.]
+    # ])
+    # ##0.438447
+    # print(wilkinson_shift(T, 1))
+    
+    # T = np.array([
+    #     [5., 2.],
+    #     [2., 5.]
+    # ])
+    # ##3
+    # print(wilkinson_shift(T, 1))
+    
+    T = np.array([
+        [4., 1., 0.],
+        [1., 3., 2.],
+        [0., 2., 2.]
+    ])
+
+    A = T.copy()
+    Z = np.eye(3)
+
+    implicit_qr_step(T, Z, 0, 2)
+
+    print("T =\n", T)
+    print("Z =\n", Z)
+    print("Ортогональность Z:", np.linalg.norm(Z.T @ Z - np.eye(3)))
+    print("Подобие:", np.linalg.norm(Z.T @ A @ Z - T))
     print("Симметричность T:", np.linalg.norm(T - T.T))
+    print("Трехдиагональность:", np.linalg.norm(np.tril(T, -2)))
     
 if __name__ == "__main__":
     #main1()
