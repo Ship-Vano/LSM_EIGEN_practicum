@@ -5,12 +5,22 @@
 \usepackage{amsmath,amssymb,booktabs}
 \usepackage[unicode,hidelinks]{hyperref}
 
-\setmainfont{Times New Roman}
-\IfFontExistsTF{Menlo}{
-    \setmonofont{Menlo}
-}{
-    \setmonofont{Consolas}
-}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{DejaVu Sans Mono}}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{153D5A}
+\definecolor{cm}{HTML}{28614B}
+\definecolor{kw}{HTML}{124F96}
+\definecolor{st}{HTML}{883B28}
+\definecolor{nm}{HTML}{5B6670}
+\newcommand{\tbl}[1]{\par\refstepcounter{table}\smallskip
+{\small\color{ink}\bfseries Таблица~\thetable.\enspace #1\par}\nobreak}
+\newcommand{\rowtable}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}#1@{}}\toprule}
+\newcommand{\finishrows}{\bottomrule\end{tabular}\end{center}}
+\newcommand{\scn}[2]{\ensuremath{#1\cdot10^{#2}}}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
 \hypersetup{
     pdftitle={Домашнее задание по численной линейной алгебре. Вариант 8},
     pdfauthor={Шаманов Иван}
@@ -70,7 +80,7 @@ x_0=(-1,\,-2,\,3,\,-4,\,5,\,-6,\,7,\,-8,\,9)^T,\qquad b=\widehat A x_0.
 
 \subsection{Сведение МНК к QR-разложению}
 
-Полное QR-разложение матрицы \(\widehat A\) имеет вид
+Полное QR-разложение матрицы \(\widehat A\) имеет вид~\cite{saadqr}
 \[
 \underbrace{\widehat A}_{m\times n}
 =\underbrace{Q}_{m\times m}\underbrace{\widetilde R}_{m\times n},
@@ -81,7 +91,7 @@ x_0=(-1,\,-2,\,3,\,-4,\,5,\,-6,\,7,\,-8,\,9)^T,\qquad b=\widehat A x_0.
 верхнетреугольная матрица. Первые \(n\) столбцов \(Q\) образуют
 \(Q_1\in\mathbb R^{m\times n}\), и~сокращённое QR-разложение
 записывается как \(\widehat A=Q_1R\), \(Q_1^TQ_1=I_n\).
-В~данном задании размеры \(Q,\widetilde R,Q_1,R\) равны соответственно
+В~нашем случае размеры \(Q,\widetilde R,Q_1,R\) равны соответственно
 \(10\times10,\ 10\times9,\ 10\times9,\ 9\times9\).
 
 Умножим матрицу и~правую часть слева на \(Q^T\).
@@ -172,9 +182,9 @@ x_i=\frac{(y_1)_i-\sum_{j=i+1}^{9}R_{ij}x_j}{R_{ii}},
 \newpage
 \subsection{Результаты расчёта}
 
-В~таблице приведены компоненты \(b\) и~найденного вектора \(x\).
-После округления для вывода компоненты \(x\) совпадают с~\(x_0\).
+После округления компоненты \(x\) совпадают с~\(x_0\).
 
+\tbl{Правая часть и решение задачи МНК при \(\varepsilon=0{,}1\)}
 \begin{center}
 \begin{tabular}{@{}r r r@{}}
 \toprule
@@ -196,16 +206,16 @@ x_i=\frac{(y_1)_i-\sum_{j=i+1}^{9}R_{ij}x_j}{R_{ii}},
 
 Для \(x\) до округления относительная ошибка и~норма невязки составили
 \[
-\frac{\|x-x_0\|_2}{\|x_0\|_2}=5{,}088956\cdot10^{-16},
+\frac{\|x-x_0\|_2}{\|x_0\|_2}=4{,}852291\cdot10^{-16},
 \qquad
-\|\widehat A x-b\|_2=1{,}448575\cdot10^{-14}.
+\|\widehat A x-b\|_2=1{,}098840\cdot10^{-14}.
 \]
 Под диагональю преобразованной матрицы максимальный модуль элемента
-составил \(1{,}11\cdot10^{-16}\). По результатам вызова
+составил \(9{,}46\cdot10^{-17}\). По результатам вызова
 \texttt{numpy.linalg.lstsq} численный ранг \(\widehat A\) равен \(9\),
 а~наименьшее сингулярное значение составляет \(0{,}187047\).
 Решения, полученные методом Гивенса и~контрольной процедурой,
-различаются по 2-норме на \(2{,}17\cdot10^{-14}\).
+различаются по 2-норме на \(2{,}26\cdot10^{-14}\).
 
 \paragraph{Проверка на несовместной системе.}
 Для контрольного примера возьмём систему с~ненулевой минимальной невязкой.
@@ -220,8 +230,16 @@ x_*=\begin{pmatrix}4/3\\7/3\end{pmatrix},\qquad
 с~точностью до округления. Норма невязки составила \(0{,}5773502692\).
 
 
-% После выполнения спектрального расчёта заполнить part2.tex и подключить.
-% \clearpage
-% \input{part2.tex}
+\paragraph{Контроль первого этапа.}
+Для пары \((3,4)^T\) получаем \(\rho=5\), \(\gamma=3/5\), \(\sigma=4/5\).
+После вращения вторая компонента равна \(-12/5+12/5=0\).
+Для матрицы варианта проверяем также равенство
+\(\widetilde R x_0=Q^Tb\). Так можно обнаружить ошибку при обновлении
+правой части, даже если под главной диагональю уже стоят нули.
 
+\clearpage
+\input{part2.tex}
+\input{results.tex}
+\input{checks.tex}
+\input{listings.tex}
 \end{document}

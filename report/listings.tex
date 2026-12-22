@@ -1,0 +1,468 @@
+\clearpage
+\section*{Приложение. Листинги программ}
+\addcontentsline{toc}{section}{Приложение. Листинги программ}
+Нумерация строк совпадает с~исходными файлами. Строка без номера
+продолжает предыдущую. Названия разделов в~указателе ведут к~коду.
+\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lrr@{}}\toprule
+Файл & Назначение & Строки & Стр.\\\midrule
+\texttt{main.py} & \hyperref[code:lsrun]{Задача наименьших квадратов} & 1--29 & \pageref{code:lsrun} \\
+\texttt{main.py} & \hyperref[code:eigrun]{Спектр и сводная таблица} & 30--75 & \pageref{code:eigrun} \\
+\texttt{functions.py} & \hyperref[code:giv]{Вращения Гивенса и обратная подстановка} & 1--54 & \pageref{code:giv} \\
+\texttt{functions.py} & \hyperref[code:house]{Матрица варианта и отражения Хаусхолдера} & 55--103 & \pageref{code:house} \\
+\texttt{functions.py} & \hyperref[code:step]{Сдвиг Уилкинсона и неявный QR-проход} & 104--158 & \pageref{code:step} \\
+\texttt{functions.py} & \hyperref[code:defl]{Дефляция и сопоставление собственных пар} & 159--219 & \pageref{code:defl} \\
+\texttt{test\_functions.py} & \hyperref[code:lstest]{Проверки МНК и трёхдиагонализации} & 1--53 & \pageref{code:lstest} \\
+\texttt{test\_functions.py} & \hyperref[code:eigtest]{Проверки сдвига, QR-прохода и спектра} & 54--97 & \pageref{code:eigtest} \\
+\bottomrule\end{tabular*}\end{center}
+\newcommand{\codeline}[2]{\noindent\hbox to \linewidth{\makebox[20pt][r]{\color{nm}\fontsize{8}{9}\selectfont #1}\hspace{7pt}{\color{nm!50}\vrule width .4pt height 8pt depth 2.5pt}\hspace{7pt}\strut#2\hfil}\par}
+
+\phantomsection\label{code:lsrun}\pdfbookmark[2]{Задача наименьших квадратов}{lst1}
+{\color{ink}\small\bfseries Листинг 1\hfill\texttt{main.py}\quad 1--29\par}\vspace{2pt}
+{\large\bfseries Задача наименьших квадратов\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.6}{12.8}\selectfont
+\codeline{1}{{\color{kw}import}\ numpy\ {\color{kw}as}\ np}
+\vskip 5pt
+\codeline{3}{{\color{kw}from}\ functions\ {\color{kw}import}\ (}
+\codeline{4}{\ \ \ \ analytical\char95{}eigenpairs,\ build\char95{}matrix,\ least\char95{}squares\char95{}method,}
+\codeline{5}{\ \ \ \ order\char95{}and\char95{}align,\ qr\char95{}eigenpairs,}
+\codeline{6}{)}
+\vskip 5pt
+\codeline{8}{{\color{cm}\char35{}\char35{}\ автор:\ Шаманов\ Иван,\ ФН2\char45{}31М}}
+\codeline{9}{{\color{cm}\char35{}\char35{}\ задача:\ QR\char45{}разложение\ на\ основе\ вращений\ Гивенса}}
+\codeline{10}{{\color{kw}def}\ main1()\ \char45{}>\ {\color{kw}None}:}
+\codeline{11}{\ \ \ \ N\ =\ {\color{kw}10}\ {\color{cm}\char35{}\char35{}\ размерность\ задачи}}
+\codeline{12}{\ \ \ \ N\char95{}var\ =\ {\color{kw}8}\ {\color{cm}\char35{}\char35{}\ номер\ варианта}}
+\codeline{13}{\ \ \ \ epsilon\ =\ {\color{kw}1e\char45{}1}\ {\color{cm}\char35{}\char35{}\ погрешность}}
+\codeline{14}{\ \ \ \ A\ =\ build\char95{}matrix(dim=N,\ eps=epsilon,\ variant=N\char95{}var)}
+\codeline{15}{\ \ \ \ {\color{kw}print}(A)}
+\codeline{16}{\ \ \ \ A\char95{}hat\ =\ A[:,\ :\char45{}{\color{kw}1}]}
+\codeline{17}{\ \ \ \ x\char95{}0\ =\ np.array([\char45{}{\color{kw}1},\ \char45{}{\color{kw}2},\ {\color{kw}3},\ \char45{}{\color{kw}4},\ {\color{kw}5},\ \char45{}{\color{kw}6},\ {\color{kw}7},\ \char45{}{\color{kw}8},\ {\color{kw}9}],\ dtype={\color{kw}float})\ }
+\codeline{}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ начальное\ приближение}}
+\codeline{18}{\ \ \ \ b\ =\ A\char95{}hat\ @\ x\char95{}0\ {\color{cm}\char35{}\char35{}\ строим\ правую\ часть}}
+\codeline{19}{\ \ \ \ {\color{kw}print}({\color{st}\char34{}b\ =\char34{}},\ b)}
+\vskip 5pt
+\codeline{21}{\ \ \ \ x\ =\ least\char95{}squares\char95{}method(A\char95{}hat,\ b)}
+\codeline{22}{\ \ \ \ relative\char95{}error\ =\ np.linalg.norm(x\ \char45{}\ x\char95{}0)\ /\ np.linalg.norm(x\char95{}0)}
+\codeline{23}{\ \ \ \ residual\char95{}norm\ =\ np.linalg.norm(A\char95{}hat\ @\ x\ \char45{}\ b)}
+\codeline{24}{\ \ \ \ {\color{kw}print}({\color{st}\char34{}Исходный\ вектор\ x\char95{}0\ =\char34{}},\ x\char95{}0)}
+\codeline{25}{\ \ \ \ {\color{kw}print}({\color{st}\char34{}Найденное\ решение\ x\ =\char34{}},\ x)}
+\codeline{26}{\ \ \ \ {\color{kw}print}({\color{st}f\char34{}Относительная\ ошибка\ =\ \char123{}relative\char95{}error:.6e\char125{}\char34{}})}
+\codeline{27}{\ \ \ \ {\color{kw}print}({\color{st}f\char34{}Норма\ невязки\ =\ \char123{}residual\char95{}norm:.6e\char125{}\char34{}})}
+\vskip 5pt
+\vskip 5pt
+\endgroup
+\clearpage
+\phantomsection\label{code:eigrun}\pdfbookmark[2]{Спектр и сводная таблица}{lst2}
+{\color{ink}\small\bfseries Листинг 2\hfill\texttt{main.py}\quad 30--75\par}\vspace{2pt}
+{\large\bfseries Спектр и сводная таблица\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.6}{13.4}\selectfont
+\codeline{30}{{\color{kw}def}\ main2()\ \char45{}>\ {\color{kw}None}:}
+\codeline{31}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Собственные\ значения\ и\ векторы\ для\ трёх\ возмущений\ матрицы.\char34{}\char34{}\char34{}}}
+\codeline{32}{\ \ \ \ n\ =\ {\color{kw}10}}
+\codeline{33}{\ \ \ \ variant\ =\ {\color{kw}8}}
+\codeline{34}{\ \ \ \ epsilons\ =\ ({\color{kw}1e\char45{}1},\ {\color{kw}1e\char45{}3},\ {\color{kw}1e\char45{}6})}
+\codeline{35}{\ \ \ \ values0,\ vectors0\ =\ analytical\char95{}eigenpairs(n)}
+\codeline{36}{\ \ \ \ changes\ =\ []}
+\vskip 5pt
+\codeline{38}{\ \ \ \ {\color{kw}print}({\color{st}\char34{}Расчёт\ неявным\ QR\char45{}алгоритмом\char34{}})}
+\codeline{39}{\ \ \ \ np.set\char95{}printoptions(precision={\color{kw}12},\ linewidth={\color{kw}170})}
+\vskip 5pt
+\codeline{41}{\ \ \ \ {\color{kw}for}\ eps\ {\color{kw}in}\ epsilons:}
+\codeline{42}{\ \ \ \ \ \ \ \ {\color{kw}print}({\color{st}f\char34{}\char92{}nepsilon\ =\ \char123{}eps:.0e\char125{}\char34{}})}
+\codeline{43}{\ \ \ \ \ \ \ \ A\ =\ build\char95{}matrix(variant=variant,\ eps=eps,\ dim=n)}
+\codeline{44}{\ \ \ \ \ \ \ \ values,\ vectors,\ sweeps\ =\ qr\char95{}eigenpairs(A)}
+\codeline{45}{\ \ \ \ \ \ \ \ values,\ vectors\ =\ order\char95{}and\char95{}align(values,\ vectors,\ vectors0)}
+\codeline{46}{\ \ \ \ \ \ \ \ {\color{kw}print}({\color{st}f\char34{}Проходов\ QR\ =\ \char123{}sweeps\char125{}\char34{}})}
+\vskip 5pt
+\codeline{48}{\ \ \ \ \ \ \ \ value\char95{}changes\ =\ np.{\color{kw}abs}(values\ \char45{}\ values0)}
+\codeline{49}{\ \ \ \ \ \ \ \ vector\char95{}changes\ =\ np.linalg.norm(vectors\ \char45{}\ vectors0,\ axis={\color{kw}0})}
+\codeline{50}{\ \ \ \ \ \ \ \ changes.append((value\char95{}changes,\ vector\char95{}changes))}
+\vskip 5pt
+\codeline{52}{\ \ \ \ \ \ \ \ residuals\ =\ np.linalg.norm(A\ @\ vectors\ \char45{}\ vectors\ *\ values,\ axis={\color{kw}0})}
+\codeline{53}{\ \ \ \ \ \ \ \ orthogonality\ =\ np.linalg.norm(np.dot(vectors.T,\ vectors)\ \char45{}}
+\codeline{}{\ \ \ \ \ \ \ \ \ np.eye(n),\ ord={\color{st}\char34{}fro\char34{}})}
+\vskip 5pt
+\codeline{55}{\ \ \ \ \ \ \ \ {\color{kw}print}({\color{st}\char34{}Собственные\ значения\ =\char34{}},\ values)}
+\codeline{56}{\ \ \ \ \ \ \ \ {\color{kw}print}({\color{st}\char34{}Собственные\ векторы\ (столбцы):\char92{}n\char34{}},\ vectors)}
+\codeline{57}{\ \ \ \ \ \ \ \ {\color{kw}print}({\color{st}f\char34{}Макс.\ невязка\ собственной\ пары\ =\ \char123{}np.max(residuals):.3e\char125{}\char34{}})}
+\codeline{58}{\ \ \ \ \ \ \ \ {\color{kw}print}({\color{st}f\char34{}Отклонение\ Z.T\ @\ Z\ от\ I\ =\ \char123{}orthogonality:.3e\char125{}\char34{}})}
+\vskip 5pt
+\codeline{60}{\ \ \ \ {\color{kw}print}({\color{st}\char34{}\char92{}nСводная\ таблица\ отклонений\ собственных\ пар\ от\ A0\char34{}})}
+\codeline{61}{\ \ \ \ header\ =\ {\color{st}\char34{}|\ j\ |\char34{}}}
+\codeline{62}{\ \ \ \ {\color{kw}for}\ eps\ {\color{kw}in}\ epsilons:}
+\codeline{63}{\ \ \ \ \ \ \ \ header\ +=\ {\color{st}f\char34{}\ dl\ (\char123{}eps:.0e\char125{})\ |\ dz\ (\char123{}eps:.0e\char125{})\ |\char34{}}}
+\codeline{64}{\ \ \ \ {\color{kw}print}(header)}
+\codeline{65}{\ \ \ \ {\color{kw}print}({\color{st}\char34{}|\char34{}}\ +\ {\color{st}\char34{}\char45{}\char45{}\char45{}:|\char34{}}\ *\ ({\color{kw}1}\ +\ {\color{kw}2}\ *\ {\color{kw}len}(epsilons)))}
+\codeline{66}{\ \ \ \ {\color{kw}for}\ j\ {\color{kw}in}\ {\color{kw}range}(n):}
+\codeline{67}{\ \ \ \ \ \ \ \ row\ =\ {\color{st}f\char34{}|\ \char123{}j\ +\ 1\char125{}\ |\char34{}}}
+\codeline{68}{\ \ \ \ \ \ \ \ {\color{kw}for}\ value\char95{}changes,\ vector\char95{}changes\ {\color{kw}in}\ changes:}
+\codeline{69}{\ \ \ \ \ \ \ \ \ \ \ \ row\ +=\ {\color{st}f\char34{}\ \char123{}value\char95{}changes[j]:.8e\char125{}\ |\ \char123{}vector\char95{}changes[j]:.8e\char125{}\ |\char34{}}}
+\codeline{70}{\ \ \ \ \ \ \ \ {\color{kw}print}(row)}
+\vskip 5pt
+\vskip 5pt
+\codeline{73}{{\color{kw}if}\ \char95{}\char95{}name\char95{}\char95{}\ ==\ {\color{st}\char34{}\char95{}\char95{}main\char95{}\char95{}\char34{}}:}
+\codeline{74}{\ \ \ \ main1()}
+\codeline{75}{\ \ \ \ main2()}
+\endgroup
+\clearpage
+\phantomsection\label{code:giv}\pdfbookmark[2]{Вращения Гивенса и обратная подстановка}{lst3}
+{\color{ink}\small\bfseries Листинг 3\hfill\texttt{functions.py}\quad 1--54\par}\vspace{2pt}
+{\large\bfseries Вращения Гивенса и обратная подстановка\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.35}{12.3}\selectfont
+\codeline{1}{{\color{kw}import}\ numpy\ {\color{kw}as}\ np}
+\vskip 5pt
+\vskip 5pt
+\codeline{4}{{\color{kw}def}\ least\char95{}squares\char95{}method(mtrx,\ rght):}
+\codeline{5}{\ \ \ \ R,\ y\ =\ givens\char95{}qr(mtrx,\ rght)}
+\codeline{6}{\ \ \ \ n\ =\ mtrx.shape[{\color{kw}1}]\ {\color{cm}\char35{}\char35{}\ размерность\ исходной\ матрицы}}
+\codeline{7}{\ \ \ \ x\ =\ back\char95{}subst(R[:n,\ :],\ y[:n])\ {\color{cm}\char35{}\char35{}\ обрезаем\ нулевые\ компоненты}}
+\codeline{8}{\ \ \ \ {\color{kw}return}\ x}
+\vskip 5pt
+\codeline{10}{{\color{cm}\char35{}\char35{}\ обратная\ подстановка,\ mtrx\ \char45{}\ верхнетреугольная}}
+\codeline{11}{{\color{kw}def}\ back\char95{}subst(mtrx,\ rght):}
+\codeline{12}{\ \ \ \ n\ =\ mtrx.shape[{\color{kw}0}]}
+\codeline{13}{\ \ \ \ ans\ =\ np.zeros(n,\ dtype={\color{kw}float})}
+\codeline{14}{\ \ \ \ {\color{cm}\char35{}\char35{}\ из\ последней\ строки\ находим\ последнюю\ компоненту\ неизвестного\ вектора}}
+\codeline{15}{\ \ \ \ {\color{kw}for}\ i\ {\color{kw}in}\ {\color{kw}range}(n\ \char45{}\ {\color{kw}1},\ \char45{}{\color{kw}1},\ \char45{}{\color{kw}1}):}
+\codeline{16}{\ \ \ \ \ \ \ \ {\color{kw}if}\ mtrx[i,\ i]\ ==\ {\color{kw}0}:}
+\codeline{17}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}raise}\ ValueError({\color{st}\char34{}Нулевой\ элемент\ на\ диагонали\ матрицы\char34{}})}
+\codeline{18}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ элементы\ строки\ i\ справа\ от\ диагонали\ *\ уже\ найденные}}
+\codeline{}{\ \ \ \ \ \ \ \ {\color{cm}\ компоненты\ x\ справа\ от\ x[i]}}
+\codeline{19}{\ \ \ \ \ \ \ \ total\ =\ mtrx[i,\ i\ +\ {\color{kw}1}:]\ @\ ans[i\ +\ {\color{kw}1}:]\ }
+\codeline{}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}вычисляет\ сумму\ уже\ найденных\ компонент\ в\ текущей\ строке}}
+\codeline{20}{\ \ \ \ \ \ \ \ ans[i]\ =\ (rght[i]\ \char45{}\ total)\ /\ mtrx[i,\ i]}
+\codeline{21}{\ \ \ \ {\color{kw}return}\ ans}
+\vskip 5pt
+\codeline{23}{{\color{cm}\char35{}\char35{}\ вращение\ Гивенса}}
+\codeline{24}{{\color{kw}def}\ givens\char95{}qr(mtrx,\ rght):}
+\codeline{25}{\ \ \ \ R\ =\ mtrx.astype({\color{kw}float})}
+\codeline{26}{\ \ \ \ y\ =\ rght.astype({\color{kw}float})}
+\codeline{27}{\ \ \ \ n\ =\ R.shape[{\color{kw}0}]\ {\color{cm}\char35{}\char35{}\ число\ строк}}
+\codeline{28}{\ \ \ \ m\ =\ R.shape[{\color{kw}1}]\ {\color{cm}\char35{}\char35{}\ число\ столбцов}}
+\vskip 5pt
+\codeline{30}{\ \ \ \ {\color{kw}for}\ j\ {\color{kw}in}\ {\color{kw}range}(m):}
+\codeline{31}{\ \ \ \ \ \ \ \ {\color{kw}for}\ i\ {\color{kw}in}\ {\color{kw}range}(n\char45{}{\color{kw}1},\ j,\ \char45{}{\color{kw}1}):}
+\codeline{32}{\ \ \ \ \ \ \ \ \ \ \ \ c,\ s\ =\ givens\char95{}coefs(R[i\char45{}{\color{kw}1},\ j],\ R[i,\ j])\ {\color{cm}\char35{}\char35{}\ коэфы\ для\ вращения}}
+\codeline{33}{\ \ \ \ \ \ \ \ \ \ \ \ upper\ =\ R[i\char45{}{\color{kw}1},\ :].copy()}
+\codeline{34}{\ \ \ \ \ \ \ \ \ \ \ \ lower\ =\ R[i,\ :].copy()}
+\codeline{35}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ обновляем\ строки\ (вращаем)}}
+\codeline{36}{\ \ \ \ \ \ \ \ \ \ \ \ R[i\char45{}{\color{kw}1},\ :]\ =\ \ c\ *\ upper\ +\ s\ *\ lower}
+\codeline{37}{\ \ \ \ \ \ \ \ \ \ \ \ R[i,\ :]\ \ \ =\ \char45{}s\ *\ upper\ +\ c\ *\ lower}
+\codeline{38}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ обновляем\ компоненты\ правой\ части}}
+\codeline{39}{\ \ \ \ \ \ \ \ \ \ \ \ yold\char95{}up\ \ =\ y[i\char45{}{\color{kw}1}]}
+\codeline{40}{\ \ \ \ \ \ \ \ \ \ \ \ yold\char95{}low\ =\ y[i]}
+\codeline{41}{\ \ \ \ \ \ \ \ \ \ \ \ y[i\char45{}{\color{kw}1}]\ =\ c\ *\ yold\char95{}up\ +\ s\ *\ yold\char95{}low}
+\codeline{42}{\ \ \ \ \ \ \ \ \ \ \ \ y[i]\ \ \ =\ \char45{}s\ *\ yold\char95{}up\ +\ c\ *\ yold\char95{}low}
+\vskip 5pt
+\codeline{44}{\ \ \ \ {\color{kw}return}\ R,\ y}
+\vskip 5pt
+\codeline{46}{{\color{kw}def}\ givens\char95{}coefs(a,\ b):}
+\codeline{47}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}\ Коэффициенты\ для\ матрицы\ вращения\ G\ =\ [[c,\ s],\ [\char45{}s,\ c]]\char34{}\char34{}\char34{}}}
+\codeline{48}{\ \ \ \ rho\ =\ np.hypot(a,b)}
+\codeline{49}{\ \ \ \ {\color{kw}if}\ rho\ ==\ {\color{kw}0}:}
+\codeline{50}{\ \ \ \ {\color{cm}\char35{}\char35{}\ \ \ \ \ \ c\ \ \ \ \ \ s}}
+\codeline{51}{\ \ \ \ \ \ \ \ {\color{kw}return}\ {\color{kw}1},\ {\color{kw}0}}
+\codeline{52}{\ \ \ \ {\color{cm}\char35{}\char35{}\ \ \ \ \ \ c\ \ \ \ \ \ s}}
+\codeline{53}{\ \ \ \ {\color{kw}return}\ a/rho,\ b/rho}
+\vskip 5pt
+\endgroup
+\clearpage
+\phantomsection\label{code:house}\pdfbookmark[2]{Матрица варианта и отражения Хаусхолдера}{lst4}
+{\color{ink}\small\bfseries Листинг 4\hfill\texttt{functions.py}\quad 55--103\par}\vspace{2pt}
+{\large\bfseries Матрица варианта и отражения Хаусхолдера\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.6}{13.1}\selectfont
+\codeline{55}{{\color{kw}def}\ hello\char95{}world()\ \char45{}>\ str:}
+\codeline{56}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Return\ a\ greeting\ for\ the\ startup\ check.\char34{}\char34{}\char34{}}}
+\codeline{57}{\ \ \ \ {\color{kw}return}\ {\color{st}\char34{}Hello,\ world!\char34{}}}
+\vskip 5pt
+\vskip 5pt
+\codeline{60}{{\color{cm}\char35{}\char35{}\char35{}\ построение\ матрицы\ из\ условия}}
+\codeline{61}{{\color{kw}def}\ build\char95{}matrix(variant:\ {\color{kw}int},\ eps:\ {\color{kw}float},\ dim:\ {\color{kw}int})\ \char45{}>\ np.ndarray:}
+\codeline{62}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Построить\ матрицу\ A\ из\ условия\ задания.\char34{}\char34{}\char34{}}}
+\codeline{63}{\ \ \ \ c\ =\ variant\ /\ (variant\ +\ {\color{kw}1})\ *\ eps}
+\codeline{64}{\ \ \ \ indices\ =\ np.arange({\color{kw}1},\ dim\ +\ {\color{kw}1})}
+\codeline{65}{\ \ \ \ {\color{cm}\char35{}print(indices)}}
+\codeline{66}{\ \ \ \ rows\ =\ indices[:,\ {\color{kw}None}]\ {\color{cm}\char35{}\char35{}\ столбец}}
+\codeline{67}{\ \ \ \ columns\ =\ indices[{\color{kw}None},\ :]\ {\color{cm}\char35{}\char35{}\ строка}}
+\vskip 5pt
+\codeline{69}{\ \ \ \ a\ =\ c\ /\ (rows\ +\ columns)}
+\codeline{70}{\ \ \ \ a[np.{\color{kw}abs}(rows\ \char45{}\ columns)\ ==\ {\color{kw}1}]\ \char45{}=\ {\color{kw}1.0}}
+\codeline{71}{\ \ \ \ np.fill\char95{}diagonal(a,\ {\color{kw}2.0})}
+\codeline{72}{\ \ \ \ {\color{kw}return}\ a}
+\vskip 5pt
+\vskip 5pt
+\codeline{75}{{\color{cm}\char35{}\char35{}\char35{}\char35{}\char35{}\ функции\ для\ 2го\ задания}}
+\codeline{76}{{\color{kw}def}\ tridiagonalize(A):}
+\codeline{77}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Вернуть\ трёхдиагональную\ T\ и\ ортогональную\ U,\ где\ T\ =\ U.T\ @\ A\ @\ U.\char34{}\char34{}\char34{}}}
+\codeline{78}{\ \ \ \ n\ =\ A.shape[{\color{kw}0}]}
+\codeline{79}{\ \ \ \ T\ =\ A.astype({\color{kw}float})}
+\codeline{80}{\ \ \ \ U\ =\ np.eye(n)}
+\vskip 5pt
+\codeline{82}{\ \ \ \ {\color{kw}for}\ k\ {\color{kw}in}\ {\color{kw}range}(n\char45{}{\color{kw}2}):}
+\codeline{83}{\ \ \ \ \ \ \ \ w\ =\ T[k+{\color{kw}1}:,\ k].copy()}
+\codeline{84}{\ \ \ \ \ \ \ \ {\color{kw}if}\ np.all(w[{\color{kw}1}:]\ ==\ {\color{kw}0}):\ {\color{kw}continue}}
+\codeline{85}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ вычисляем\ норму\ и\ \char92{}alpha}}
+\codeline{86}{\ \ \ \ \ \ \ \ rho\ =\ np.sqrt(w.dot(w))}
+\codeline{87}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}alpha\ =\ \char45{}\ np.sign(w[0])\ *\ rho\ \char35{}\char35{}np.sign(0)\ возвращает\ ноль\ :((}}
+\codeline{88}{\ \ \ \ \ \ \ \ alpha\ =\ \char45{}rho\ {\color{kw}if}\ w[{\color{kw}0}]\ >=\ {\color{kw}0}\ {\color{kw}else}\ rho}
+\codeline{89}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ формируем\ нормированный\ вектор\ Хаусхолдера}}
+\codeline{90}{\ \ \ \ \ \ \ \ u\ =\ w.copy()}
+\codeline{91}{\ \ \ \ \ \ \ \ u[{\color{kw}0}]\ \char45{}=\ alpha}
+\codeline{92}{\ \ \ \ \ \ \ \ v\ =\ u/np.sqrt(u.dot(u))}
+\codeline{93}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}матрица\ \ отражения\ Хаусхолдера}}
+\codeline{94}{\ \ \ \ \ \ \ \ P\ =\ np.eye(n\char45{}k\char45{}{\color{kw}1})\ \char45{}\ {\color{kw}2}\ *\ np.outer(v,\ v)}
+\codeline{95}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}встраиваем\ отражение\ в\ полную\ матрицу}}
+\codeline{96}{\ \ \ \ \ \ \ \ H\ =\ np.eye(n)}
+\codeline{97}{\ \ \ \ \ \ \ \ H[k+{\color{kw}1}:,\ k+{\color{kw}1}:]\ =\ P}
+\codeline{98}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ выполняем\ ортогональное\ подобие}}
+\codeline{99}{\ \ \ \ \ \ \ \ T\ =\ H\ @\ T\ @\ H}
+\codeline{100}{\ \ \ \ \ \ \ \ U\ =\ U@H}
+\vskip 5pt
+\codeline{102}{\ \ \ \ {\color{kw}return}\ T,\ U}
+\vskip 5pt
+\endgroup
+\clearpage
+\phantomsection\label{code:step}\pdfbookmark[2]{Сдвиг Уилкинсона и неявный QR-проход}{lst5}
+{\color{ink}\small\bfseries Листинг 5\hfill\texttt{functions.py}\quad 104--158\par}\vspace{2pt}
+{\large\bfseries Сдвиг Уилкинсона и неявный QR-проход\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.35}{12.2}\selectfont
+\codeline{104}{{\color{kw}def}\ wilkinson\char95{}shift(T,\ hi):}
+\codeline{105}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Вычислить\ сдвиг\ по\ последнему\ блоку\ 2×2\ активной\ части\ T.\char34{}\char34{}\char34{}}}
+\codeline{106}{\ \ \ \ {\color{cm}\char35{}\ hi\ \char45{}\ индекс\ последней\ строки\ активной\ части\ матрицы}}
+\codeline{107}{\ \ \ \ a\ =\ T[hi\ \char45{}\ {\color{kw}1},\ hi\ \char45{}\ {\color{kw}1}]\ {\color{cm}\char35{}\char35{}\ предпоследний\ диагональный\ элемент\ активного\ блока}}
+\codeline{108}{\ \ \ \ d\ =\ T[hi,\ hi]\ {\color{cm}\char35{}\char35{}\ последний\ диагональный\ элемент\ активного\ блока}}
+\codeline{109}{\ \ \ \ beta\ =\ T[hi,\ hi\char45{}{\color{kw}1}]\ {\color{cm}\char35{}\char35{}\ последний\ поддиагональный\ элемент\ активного\ блока}}
+\vskip 5pt
+\codeline{111}{\ \ \ \ {\color{kw}if}\ beta\ ==\ {\color{kw}0}:}
+\codeline{112}{\ \ \ \ \ \ \ \ {\color{kw}return}\ d}
+\vskip 5pt
+\codeline{114}{\ \ \ \ delta\ =\ (a\char45{}d)/{\color{kw}2}}
+\vskip 5pt
+\codeline{116}{\ \ \ \ sign\ =\ \char45{}{\color{kw}1}\ {\color{kw}if}\ delta\ <\ {\color{kw}0}\ {\color{kw}else}\ {\color{kw}1}}
+\vskip 5pt
+\codeline{118}{\ \ \ \ {\color{cm}\char35{}\ rho\ =\ np.sqrt(delta*delta\ +\ beta*beta)}}
+\codeline{119}{\ \ \ \ rho\ =\ np.hypot(delta,\ beta)}
+\vskip 5pt
+\codeline{121}{\ \ \ \ mu\ =\ d\ \char45{}\ sign\ *\ beta*beta\ /\ ({\color{kw}abs}(delta)\ +\ rho)}
+\vskip 5pt
+\codeline{123}{\ \ \ \ {\color{kw}return}\ mu}
+\vskip 5pt
+\codeline{125}{{\color{kw}def}\ implicit\char95{}qr\char95{}step(T,\ Z,\ lo,\ hi):}
+\codeline{126}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Выполним\ один\ неявный\ QR\char45{}проход\ по\ индексам\ lo..hi\ включительно.}}
+\codeline{127}{{\color{st}\ \ \ \ T\ и\ Z\ изменяются\ на\ месте.\ Z\ накапливает\ ортогональные\ преобразования.}}
+\codeline{128}{{\color{st}\ \ \ \ \char34{}\char34{}\char34{}}}
+\codeline{129}{\ \ \ \ {\color{cm}\char35{}\ вычисляем\ сдвиг}}
+\codeline{130}{\ \ \ \ mu\ =\ wilkinson\char95{}shift(T,\ hi)}
+\vskip 5pt
+\codeline{132}{\ \ \ \ {\color{cm}\char35{}\char35{}\ формируем\ первую\ пару\ элементов}}
+\codeline{133}{\ \ \ \ x\ =\ T[lo,\ lo]\ \char45{}\ mu}
+\codeline{134}{\ \ \ \ y\ =\ T[lo+{\color{kw}1},\ lo]}
+\vskip 5pt
+\codeline{136}{\ \ \ \ {\color{kw}for}\ k\ {\color{kw}in}\ {\color{kw}range}(lo,\ hi):}
+\codeline{137}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\ коэф\char45{}ты\ вращения}}
+\codeline{138}{\ \ \ \ \ \ \ \ c,\ s\ =\ givens\char95{}coefs(x,y)}
+\codeline{139}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\ вращаем\ строки\ T\ (левое\ умножение\ G*T)}}
+\codeline{140}{\ \ \ \ \ \ \ \ upper\ =\ T[k,\ :].copy()\ {\color{cm}\char35{}Скопировать\ строки\ k\ и\ k+1\ матрицы\ T}}
+\codeline{141}{\ \ \ \ \ \ \ \ lower\ =\ T[k+{\color{kw}1},\ :].copy()}
+\codeline{142}{\ \ \ \ \ \ \ \ T[k,:]\ =\ c\ *\ upper\ +\ s\ *\ lower}
+\codeline{143}{\ \ \ \ \ \ \ \ T[k+{\color{kw}1},\ :]\ =\ \char45{}s\ *\ upper\ +\ c\ *\ lower}
+\codeline{144}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}вращаем\ столбцы\ T\ (правое\ умножение\ G*T*G\char94{}T)}}
+\codeline{145}{\ \ \ \ \ \ \ \ left\ =\ T[:,k].copy()\ {\color{cm}\char35{}Скопировать\ столбцы\ k\ и\ k+1\ матрицы\ T}}
+\codeline{146}{\ \ \ \ \ \ \ \ right\ =\ T[:,\ k+{\color{kw}1}].copy()}
+\codeline{147}{\ \ \ \ \ \ \ \ T[:,k]\ =\ c*left\ +\ s*right}
+\codeline{148}{\ \ \ \ \ \ \ \ T[:,\ k+{\color{kw}1}]\ =\ \char45{}s*left\ +\ c*right}
+\codeline{149}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\ накапливаем\ собственные\ векторы\ (Z*G\char94{}T)}}
+\codeline{150}{\ \ \ \ \ \ \ \ left\ =\ Z[:,k].copy()\ {\color{cm}\char35{}Скопировать\ столбцы\ k\ и\ k+1\ матрицы\ Z}}
+\codeline{151}{\ \ \ \ \ \ \ \ right\ =\ Z[:,\ k+{\color{kw}1}].copy()}
+\codeline{152}{\ \ \ \ \ \ \ \ Z[:,k]\ =\ c*left\ +\ s*right}
+\codeline{153}{\ \ \ \ \ \ \ \ Z[:,\ k+{\color{kw}1}]\ =\ \char45{}s*left\ +\ c*right}
+\codeline{154}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ вытеснение\ \char34{}выступа\char34{}}}
+\codeline{155}{\ \ \ \ \ \ \ \ {\color{kw}if}\ k+{\color{kw}1}\ <\ hi:}
+\codeline{156}{\ \ \ \ \ \ \ \ \ \ \ \ x\ =\ T[k+{\color{kw}1},\ k]}
+\codeline{157}{\ \ \ \ \ \ \ \ \ \ \ \ y\ =\ T[k+{\color{kw}2},\ k]\ {\color{cm}\char35{}\char35{}\ появившийся\ \char34{}выступ\char34{};\ надо\ обнулить\ на\ след\ итерации}}
+\vskip 5pt
+\endgroup
+\clearpage
+\phantomsection\label{code:defl}\pdfbookmark[2]{Дефляция и сопоставление собственных пар}{lst6}
+{\color{ink}\small\bfseries Листинг 6\hfill\texttt{functions.py}\quad 159--219\par}\vspace{2pt}
+{\large\bfseries Дефляция и сопоставление собственных пар\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.35}{11.65}\selectfont
+\codeline{159}{{\color{kw}def}\ qr\char95{}eigenpairs(A,\ tol={\color{kw}1e\char45{}14},\ max\char95{}sweeps={\color{kw}1000}):}
+\codeline{160}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Вернём\ собственные\ значения,\ матрицу\ собственных\ векторов\ и\ число\ проходов.}}
+\vskip 5pt
+\codeline{162}{{\color{st}\ \ \ \ Значения\ \char45{}\ массив\ размера\ (n,),\ векторы\ \char45{}\ столбцы\ массива\ (n,\ n).}}
+\codeline{163}{{\color{st}\ \ \ \ \char34{}\char34{}\char34{}}}
+\codeline{164}{\ \ \ \ n\ =\ A.shape[{\color{kw}0}]}
+\codeline{165}{\ \ \ \ T,\ U\ =\ tridiagonalize(A)}
+\codeline{166}{\ \ \ \ Z\ =\ U.copy()}
+\vskip 5pt
+\codeline{168}{\ \ \ \ hi\ =\ n\char45{}{\color{kw}1}\ \ \ {\color{cm}\char35{}последний\ активный\ индекс}}
+\codeline{169}{\ \ \ \ sweeps\ =\ {\color{kw}0}\ {\color{cm}\char35{}счетчик\ qr\char45{}проходов}}
+\vskip 5pt
+\codeline{171}{\ \ \ \ {\color{kw}while}\ hi\ >\ {\color{kw}0}:}
+\codeline{172}{\ \ \ \ \ \ \ \ lo\ =\ {\color{kw}0}\ {\color{cm}\char35{}активный\ блок\ начинается\ с\ первой\ строки.}}
+\codeline{173}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}поиск\ границы\ активного\ блока}}
+\codeline{174}{\ \ \ \ \ \ \ \ {\color{kw}for}\ i\ {\color{kw}in}\ {\color{kw}range}(hi,\ {\color{kw}0},\ \char45{}{\color{kw}1}):}
+\codeline{175}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{cm}\char35{}сравниваем\ поддиагональный\ элемент\ с\ масштабом\ двух\ соседних}}
+\codeline{}{\ \ \ \ \ \ \ \ {\color{cm}\ диагональных\ элементов}}
+\codeline{176}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}if}\ {\color{kw}abs}(T[i,\ i\char45{}{\color{kw}1}])\ <=\ tol\ *\ ({\color{kw}abs}(T[i\char45{}{\color{kw}1},\ i\char45{}{\color{kw}1}])\ +\ {\color{kw}abs}(T[i,\ i])):}
+\codeline{177}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ T[i,\ i\char45{}{\color{kw}1}]\ =\ {\color{kw}0.0}}
+\codeline{178}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ T[i\char45{}{\color{kw}1},\ i]\ =\ {\color{kw}0.0}}
+\codeline{179}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ lo\ =\ i}
+\codeline{180}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}break}}
+\codeline{181}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\ Отделение\ найденного\ собственного\ значения}}
+\codeline{182}{\ \ \ \ \ \ \ \ {\color{kw}if}\ lo\ ==\ hi:}
+\codeline{183}{\ \ \ \ \ \ \ \ \ \ \ \ hi\ \char45{}=\ {\color{kw}1}}
+\codeline{184}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}continue}}
+\codeline{185}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\ проверка\ сходимости}}
+\codeline{186}{\ \ \ \ \ \ \ \ {\color{kw}if}\ sweeps\ >=\ max\char95{}sweeps:}
+\codeline{187}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}raise}\ RuntimeError({\color{st}\char34{}QR\char45{}алгоритм\ не\ сошелся\char34{}})}
+\codeline{188}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}Один\ неявный\ QR\char45{}проход}}
+\codeline{189}{\ \ \ \ \ \ \ \ implicit\char95{}qr\char95{}step(T,\ Z,\ lo,\ hi)}
+\codeline{190}{\ \ \ \ \ \ \ \ sweeps\ +=\ {\color{kw}1}}
+\vskip 5pt
+\codeline{192}{\ \ \ \ {\color{kw}return}\ np.diag(T).copy(),\ Z,\ sweeps}
+\vskip 5pt
+\vskip 5pt
+\codeline{195}{{\color{kw}def}\ analytical\char95{}eigenpairs(n):}
+\codeline{196}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Аналитические\ собственные\ пары\ исходной\ матрицы\ A0.\char34{}\char34{}\char34{}}}
+\codeline{197}{\ \ \ \ indices\ =\ np.arange({\color{kw}1},\ n\ +\ {\color{kw}1})}
+\codeline{198}{\ \ \ \ values\ =\ {\color{kw}2}\ *\ ({\color{kw}1}\ \char45{}\ np.cos(np.pi\ *\ indices\ /\ (n\ +\ {\color{kw}1})))}
+\codeline{199}{\ \ \ \ vectors\ =\ np.sqrt({\color{kw}2}\ /\ (n\ +\ {\color{kw}1}))\ *\ np.sin(}
+\codeline{200}{\ \ \ \ \ \ \ \ np.pi\ *\ indices[:,\ {\color{kw}None}]\ *\ indices[{\color{kw}None},\ :]\ /\ (n\ +\ {\color{kw}1})}
+\codeline{201}{\ \ \ \ )}
+\codeline{202}{\ \ \ \ {\color{kw}return}\ values,\ vectors}
+\vskip 5pt
+\vskip 5pt
+\codeline{205}{{\color{kw}def}\ order\char95{}and\char95{}align(values,\ vectors,\ vectors0):}
+\codeline{206}{\ \ \ \ {\color{st}\char34{}\char34{}\char34{}Упорядочить\ пары\ по\ lambda,\ нормировать\ векторы\ и\ согласовать\ их}}
+\codeline{}{\ \ \ \ \ \ \ \ {\color{st}\ знаки\ с\ A0.\char34{}\char34{}\char34{}}}
+\codeline{207}{\ \ \ \ order\ =\ np.argsort(values)}
+\codeline{208}{\ \ \ \ values\ =\ np.asarray(values,\ dtype={\color{kw}float})[order]}
+\codeline{209}{\ \ \ \ vectors\ =\ np.asarray(vectors,\ dtype={\color{kw}float})[:,\ order].copy()}
+\vskip 5pt
+\codeline{211}{\ \ \ \ {\color{kw}for}\ j\ {\color{kw}in}\ {\color{kw}range}({\color{kw}len}(values)):}
+\codeline{212}{\ \ \ \ \ \ \ \ length\ =\ np.linalg.norm(vectors[:,\ j])}
+\codeline{213}{\ \ \ \ \ \ \ \ {\color{kw}if}\ length\ ==\ {\color{kw}0}:}
+\codeline{214}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}raise}\ ValueError({\color{st}f\char34{}Нулевой\ собственный\ вектор\ \char123{}j\ +\ 1\char125{}\char34{}})}
+\codeline{215}{\ \ \ \ \ \ \ \ vectors[:,\ j]\ /=\ length}
+\codeline{216}{\ \ \ \ \ \ \ \ {\color{kw}if}\ vectors[:,\ j]\ @\ vectors0[:,\ j]\ <\ {\color{kw}0}:}
+\codeline{217}{\ \ \ \ \ \ \ \ \ \ \ \ vectors[:,\ j]\ *=\ \char45{}{\color{kw}1}}
+\vskip 5pt
+\codeline{219}{\ \ \ \ {\color{kw}return}\ values,\ vectors}
+\endgroup
+\clearpage
+\phantomsection\label{code:lstest}\pdfbookmark[2]{Проверки МНК и трёхдиагонализации}{lst7}
+{\color{ink}\small\bfseries Листинг 7\hfill\texttt{test\_functions.py}\quad 1--53\par}\vspace{2pt}
+{\large\bfseries Проверки МНК и трёхдиагонализации\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.35}{12.3}\selectfont
+\codeline{1}{{\color{kw}import}\ unittest}
+\vskip 5pt
+\codeline{3}{{\color{kw}import}\ numpy\ {\color{kw}as}\ np}
+\vskip 5pt
+\codeline{5}{{\color{kw}from}\ functions\ {\color{kw}import}\ (}
+\codeline{6}{\ \ \ \ analytical\char95{}eigenpairs,\ build\char95{}matrix,\ givens\char95{}coefs,\ givens\char95{}qr,}
+\codeline{7}{\ \ \ \ implicit\char95{}qr\char95{}step,\ least\char95{}squares\char95{}method,\ order\char95{}and\char95{}align,}
+\codeline{8}{\ \ \ \ qr\char95{}eigenpairs,\ tridiagonalize,\ wilkinson\char95{}shift,}
+\codeline{9}{)}
+\vskip 5pt
+\vskip 5pt
+\codeline{12}{{\color{cm}\char35{}\char35{}\ тесты}}
+\codeline{13}{{\color{kw}class}\ TestLeastSquares(unittest.TestCase):}
+\codeline{14}{\ \ \ \ {\color{kw}def}\ test\char95{}givens\char95{}coefs({\color{kw}self}):}
+\codeline{15}{\ \ \ \ \ \ \ \ c,\ s\ =\ givens\char95{}coefs({\color{kw}3},\ {\color{kw}4})}
+\codeline{16}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertAlmostEqual(c\ *\ {\color{kw}3}\ +\ s\ *\ {\color{kw}4},\ {\color{kw}5})}
+\codeline{17}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertAlmostEqual(\char45{}s\ *\ {\color{kw}3}\ +\ c\ *\ {\color{kw}4},\ {\color{kw}0})}
+\codeline{18}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertEqual(givens\char95{}coefs({\color{kw}0},\ {\color{kw}0}),\ ({\color{kw}1},\ {\color{kw}0}))}
+\vskip 5pt
+\codeline{20}{\ \ \ \ {\color{kw}def}\ test\char95{}givens\char95{}qr({\color{kw}self}):}
+\codeline{21}{\ \ \ \ \ \ \ \ A\char95{}hat\ =\ build\char95{}matrix({\color{kw}8},\ {\color{kw}0.1},\ {\color{kw}10})[:,\ :\char45{}{\color{kw}1}]}
+\codeline{22}{\ \ \ \ \ \ \ \ x\char95{}0\ =\ np.array([\char45{}{\color{kw}1.},\ \char45{}{\color{kw}2.},\ {\color{kw}3.},\ \char45{}{\color{kw}4.},\ {\color{kw}5.},\ \char45{}{\color{kw}6.},\ {\color{kw}7.},\ \char45{}{\color{kw}8.},\ {\color{kw}9.}])}
+\codeline{23}{\ \ \ \ \ \ \ \ b\ =\ A\char95{}hat\ @\ x\char95{}0}
+\codeline{24}{\ \ \ \ \ \ \ \ R,\ y\ =\ givens\char95{}qr(A\char95{}hat,\ b)}
+\codeline{25}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.max(np.{\color{kw}abs}(np.tril(R,\ \char45{}{\color{kw}1}))),\ {\color{kw}1e\char45{}12})}
+\codeline{26}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(R\ @\ x\char95{}0\ \char45{}\ y),\ {\color{kw}1e\char45{}12})}
+\codeline{27}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(least\char95{}squares\char95{}method(A\char95{}hat,\ b)\ \char45{}}
+\codeline{}{\ \ \ \ \ \ \ \ \ x\char95{}0),\ {\color{kw}1e\char45{}12})}
+\vskip 5pt
+\codeline{29}{\ \ \ \ {\color{cm}\char35{}\char35{}\ тест\ метода\ наименьших\ квадратов\ с\ известным\ решением}}
+\codeline{30}{\ \ \ \ {\color{kw}def}\ test\char95{}least\char95{}squares\char95{}method({\color{kw}self}):}
+\codeline{31}{\ \ \ \ \ \ \ \ A\char95{}test\ =\ np.array([[{\color{kw}1.},\ {\color{kw}0.}],\ [{\color{kw}0.},\ {\color{kw}1.}],\ [{\color{kw}1.},\ {\color{kw}1.}]])}
+\codeline{32}{\ \ \ \ \ \ \ \ b\char95{}test\ =\ np.array([{\color{kw}1.},\ {\color{kw}2.},\ {\color{kw}4.}])}
+\codeline{33}{\ \ \ \ \ \ \ \ x\char95{}expected\ =\ np.array([{\color{kw}4}\ /\ {\color{kw}3},\ {\color{kw}7}\ /\ {\color{kw}3}])}
+\codeline{34}{\ \ \ \ \ \ \ \ x\char95{}test\ =\ least\char95{}squares\char95{}method(A\char95{}test,\ b\char95{}test)}
+\codeline{35}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(x\char95{}test\ \char45{}\ x\char95{}expected),\ {\color{kw}1e\char45{}12})}
+\codeline{36}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertAlmostEqual(np.linalg.norm(A\char95{}test\ @\ x\char95{}test\ \char45{}\ b\char95{}test),\ {\color{kw}1}}
+\codeline{}{\ \ \ \ \ \ \ \ \ /\ np.sqrt({\color{kw}3}))}
+\vskip 5pt
+\vskip 5pt
+\codeline{39}{{\color{kw}class}\ TestEigenpairs(unittest.TestCase):}
+\codeline{40}{\ \ \ \ {\color{cm}\char35{}\char35{}\ Тест\ трехдиагонализации}}
+\codeline{41}{\ \ \ \ {\color{kw}def}\ test\char95{}tridiagonalize({\color{kw}self}):}
+\codeline{42}{\ \ \ \ \ \ \ \ {\color{kw}for}\ a\ {\color{kw}in}\ ({\color{kw}3.},\ {\color{kw}0.}):}
+\codeline{43}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}with}\ {\color{kw}self}.subTest(a=a):}
+\codeline{44}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\ =\ np.array([[{\color{kw}4.},\ a,\ {\color{kw}4.}],\ [a,\ {\color{kw}2.},\ {\color{kw}1.}],\ [{\color{kw}4.},\ {\color{kw}1.},\ {\color{kw}5.}]])}
+\codeline{45}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ T,\ U\ =\ tridiagonalize(A)}
+\codeline{46}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ U\char94{}T\ *\ U\ =\ I\ ??}}
+\codeline{47}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(U.T\ @\ U\ \char45{}\ np.eye({\color{kw}3})),\ {\color{kw}1e\char45{}12})\ \ }
+\codeline{}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ frobenius}}
+\codeline{48}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ U\char94{}T\ *\ A\ *\ U\ =\ T\ ??}}
+\codeline{49}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(U.T\ @\ A\ @\ U\ \char45{}\ T),\ {\color{kw}1e\char45{}12})}
+\codeline{50}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}\ T\ =\ T\char94{}T\ ??}}
+\codeline{51}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(T\ \char45{}\ T.T),\ {\color{kw}1e\char45{}12})}
+\codeline{52}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(np.tril(T,\ \char45{}{\color{kw}2})),\ {\color{kw}1e\char45{}12})}
+\vskip 5pt
+\endgroup
+\clearpage
+\phantomsection\label{code:eigtest}\pdfbookmark[2]{Проверки сдвига, QR-прохода и спектра}{lst8}
+{\color{ink}\small\bfseries Листинг 8\hfill\texttt{test\_functions.py}\quad 54--97\par}\vspace{2pt}
+{\large\bfseries Проверки сдвига, QR-прохода и спектра\par}\vspace{1pt}{\color{ink}\hrule}\vspace{7pt}
+\begingroup\parskip=0pt\ttfamily\fontsize{9.6}{13.6}\selectfont
+\codeline{54}{\ \ \ \ {\color{cm}\char35{}\char35{}\ тест\ сдвига\ Вилкинсона}}
+\codeline{55}{\ \ \ \ {\color{kw}def}\ test\char95{}wilkinson\char95{}shift({\color{kw}self}):}
+\codeline{56}{\ \ \ \ \ \ \ \ T\ =\ np.array([[{\color{kw}3.},\ {\color{kw}2.}],\ [{\color{kw}2.},\ {\color{kw}2.}]])}
+\codeline{57}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertAlmostEqual(wilkinson\char95{}shift(T,\ {\color{kw}1}),\ ({\color{kw}5}\ \char45{}\ np.sqrt({\color{kw}17}))\ /\ {\color{kw}2})\ \ }
+\codeline{}{\ \ \ \ \ \ \ \ {\color{cm}\char35{}\char35{}0.438447}}
+\codeline{58}{\ \ \ \ \ \ \ \ T\ =\ np.array([[{\color{kw}5.},\ {\color{kw}2.}],\ [{\color{kw}2.},\ {\color{kw}5.}]])}
+\codeline{59}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertAlmostEqual(wilkinson\char95{}shift(T,\ {\color{kw}1}),\ {\color{kw}3})\ \ {\color{cm}\char35{}\char35{}3}}
+\vskip 5pt
+\codeline{61}{\ \ \ \ {\color{cm}\char35{}\char35{}\ тест\ неявного\ QR}}
+\codeline{62}{\ \ \ \ {\color{kw}def}\ test\char95{}implicit\char95{}qr\char95{}step({\color{kw}self}):}
+\codeline{63}{\ \ \ \ \ \ \ \ T\ =\ np.array([[{\color{kw}4.},\ {\color{kw}1.},\ {\color{kw}0.}],\ [{\color{kw}1.},\ {\color{kw}3.},\ {\color{kw}2.}],\ [{\color{kw}0.},\ {\color{kw}2.},\ {\color{kw}2.}]])}
+\codeline{64}{\ \ \ \ \ \ \ \ A\ =\ T.copy()}
+\codeline{65}{\ \ \ \ \ \ \ \ Z\ =\ np.eye({\color{kw}3})}
+\codeline{66}{\ \ \ \ \ \ \ \ implicit\char95{}qr\char95{}step(T,\ Z,\ {\color{kw}0},\ {\color{kw}2})}
+\codeline{67}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertAlmostEqual(T[{\color{kw}2},\ {\color{kw}1}],\ \char45{}{\color{kw}0.095699994351},\ places={\color{kw}10})}
+\codeline{68}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(Z.T\ @\ Z\ \char45{}\ np.eye({\color{kw}3})),\ {\color{kw}1e\char45{}12})}
+\codeline{69}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(Z.T\ @\ A\ @\ Z\ \char45{}\ T),\ {\color{kw}1e\char45{}12})}
+\codeline{70}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(T\ \char45{}\ T.T),\ {\color{kw}1e\char45{}12})}
+\codeline{71}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(np.tril(T,\ \char45{}{\color{kw}2})),\ {\color{kw}1e\char45{}12})}
+\vskip 5pt
+\codeline{73}{\ \ \ \ {\color{kw}def}\ test\char95{}diagonal\char95{}matrix({\color{kw}self}):}
+\codeline{74}{\ \ \ \ \ \ \ \ A\ =\ np.diag([{\color{kw}3.},\ {\color{kw}1.},\ {\color{kw}2.}])}
+\codeline{75}{\ \ \ \ \ \ \ \ values,\ Z,\ sweeps\ =\ qr\char95{}eigenpairs(A)}
+\codeline{76}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertEqual(sweeps,\ {\color{kw}0})}
+\codeline{77}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertTrue(np.array\char95{}equal(values,\ np.diag(A)))}
+\codeline{78}{\ \ \ \ \ \ \ \ {\color{kw}self}.assertTrue(np.array\char95{}equal(Z,\ np.eye({\color{kw}3})))}
+\vskip 5pt
+\codeline{80}{\ \ \ \ {\color{kw}def}\ test\char95{}qr\char95{}eigenpairs({\color{kw}self}):}
+\codeline{81}{\ \ \ \ \ \ \ \ values0,\ Z0\ =\ analytical\char95{}eigenpairs({\color{kw}10})}
+\codeline{82}{\ \ \ \ \ \ \ \ {\color{kw}for}\ eps\ {\color{kw}in}\ ({\color{kw}0.},\ {\color{kw}1e\char45{}1},\ {\color{kw}1e\char45{}3},\ {\color{kw}1e\char45{}6}):}
+\codeline{83}{\ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}with}\ {\color{kw}self}.subTest(eps=eps):}
+\codeline{84}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ A\ =\ build\char95{}matrix({\color{kw}8},\ eps,\ {\color{kw}10})}
+\codeline{85}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ values,\ Z,\ \char95{}\ =\ qr\char95{}eigenpairs(A)}
+\codeline{86}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(A\ @\ Z\ \char45{}\ Z\ *\ values),\ {\color{kw}1e\char45{}11})}
+\codeline{87}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.linalg.norm(Z.T\ @\ Z\ \char45{}\ np.eye({\color{kw}10})),\ {\color{kw}1e\char45{}11})}
+\codeline{88}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ values,\ Z\ =\ order\char95{}and\char95{}align(values,\ Z,\ Z0)}
+\codeline{89}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ expected,\ vectors\ =\ values0,\ Z0}
+\codeline{90}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}if}\ eps:}
+\codeline{91}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ expected,\ vectors\ =\ order\char95{}and\char95{}align(*np.linalg.eigh(A),\ Z0)}
+\codeline{92}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.max(np.{\color{kw}abs}(values\ \char45{}\ expected)),\ {\color{kw}1e\char45{}11})}
+\codeline{93}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\color{kw}self}.assertLess(np.max(np.linalg.norm(Z\ \char45{}\ vectors,}
+\codeline{}{\ \ \ \ \ \ \ \ \ axis={\color{kw}0})),\ {\color{kw}1e\char45{}11})}
+\vskip 5pt
+\vskip 5pt
+\codeline{96}{{\color{kw}if}\ \char95{}\char95{}name\char95{}\char95{}\ ==\ {\color{st}\char34{}\char95{}\char95{}main\char95{}\char95{}\char34{}}:}
+\codeline{97}{\ \ \ \ unittest.main()}
+\endgroup

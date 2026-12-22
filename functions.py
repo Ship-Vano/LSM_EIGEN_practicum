@@ -62,7 +62,7 @@ def build_matrix(variant: int, eps: float, dim: int) -> np.ndarray:
     """Построить матрицу A из условия задания."""
     c = variant / (variant + 1) * eps
     indices = np.arange(1, dim + 1)
-    print(indices)
+    #print(indices)
     rows = indices[:, None] ## столбец
     columns = indices[None, :] ## строка 
 
@@ -76,8 +76,8 @@ def build_matrix(variant: int, eps: float, dim: int) -> np.ndarray:
 def tridiagonalize(A):
     """Вернуть трёхдиагональную T и ортогональную U, где T = U.T @ A @ U."""
     n = A.shape[0]    
-    T = A.copy().astype(float)
-    U = np.eye(n).astype(float)
+    T = A.astype(float)
+    U = np.eye(n)
     
     for k in range(n-2):
         w = T[k+1:, k].copy()
@@ -155,4 +155,65 @@ def implicit_qr_step(T, Z, lo, hi):
         if k+1 < hi:
             x = T[k+1, k]
             y = T[k+2, k] ## появившийся "выступ"; надо обнулить на след итерации
-        
+
+def qr_eigenpairs(A, tol=1e-14, max_sweeps=1000):
+    """Вернём собственные значения, матрицу собственных векторов и число проходов.
+
+    Значения - массив размера (n,), векторы - столбцы массива (n, n).
+    """
+    n = A.shape[0]
+    T, U = tridiagonalize(A)
+    Z = U.copy()
+
+    hi = n-1   #последний активный индекс
+    sweeps = 0 #счетчик qr-проходов
+
+    while hi > 0:
+        lo = 0 #активный блок начинается с первой строки.
+        #поиск границы активного блока
+        for i in range(hi, 0, -1):
+            #сравниваем поддиагональный элемент с масштабом двух соседних диагональных элементов
+            if abs(T[i, i-1]) <= tol * (abs(T[i-1, i-1]) + abs(T[i, i])):
+                T[i, i-1] = 0.0
+                T[i-1, i] = 0.0
+                lo = i
+                break
+        # Отделение найденного собственного значения
+        if lo == hi:
+            hi -= 1
+            continue
+        # проверка сходимости
+        if sweeps >= max_sweeps:
+            raise RuntimeError("QR-алгоритм не сошелся")
+        #Один неявный QR-проход
+        implicit_qr_step(T, Z, lo, hi)
+        sweeps += 1
+
+    return np.diag(T).copy(), Z, sweeps
+
+
+def analytical_eigenpairs(n):
+    """Аналитические собственные пары исходной матрицы A0."""
+    indices = np.arange(1, n + 1)
+    values = 2 * (1 - np.cos(np.pi * indices / (n + 1)))
+    vectors = np.sqrt(2 / (n + 1)) * np.sin(
+        np.pi * indices[:, None] * indices[None, :] / (n + 1)
+    )
+    return values, vectors
+
+
+def order_and_align(values, vectors, vectors0):
+    """Упорядочить пары по lambda, нормировать векторы и согласовать их знаки с A0."""
+    order = np.argsort(values)
+    values = np.asarray(values, dtype=float)[order]
+    vectors = np.asarray(vectors, dtype=float)[:, order].copy()
+
+    for j in range(len(values)):
+        length = np.linalg.norm(vectors[:, j])
+        if length == 0:
+            raise ValueError(f"Нулевой собственный вектор {j + 1}")
+        vectors[:, j] /= length
+        if vectors[:, j] @ vectors0[:, j] < 0:
+            vectors[:, j] *= -1
+
+    return values, vectors
