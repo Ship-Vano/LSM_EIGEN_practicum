@@ -6,7 +6,7 @@
 \usepackage[unicode,hidelinks]{hyperref}
 
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
-\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{DejaVu Sans Mono}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.90]}{\setmonofont{DejaVu Sans Mono}}}
 \usepackage{xcolor}
 \definecolor{ink}{HTML}{153D5A}
 \definecolor{cm}{HTML}{28614B}
